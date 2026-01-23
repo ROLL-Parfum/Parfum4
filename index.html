@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique Premium – Parfums & Bien-être</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body{font-family:Poppins,Arial,sans-serif;margin:0;background:#f6f6f6;color:#222}
+header{background:linear-gradient(135deg,#2c003e,#6a0572);color:#fff;padding:25px;text-align:center}
+nav{background:#fff;display:flex;justify-content:center;gap:20px;padding:12px;box-shadow:0 2px 5px rgba(0,0,0,.1);position:sticky;top:0;z-index:10}
+nav a{text-decoration:none;color:#6a0572;font-weight:600}
+section{padding:40px}
+.section-title{text-align:center;font-size:26px;margin-bottom:30px;color:#6a0572}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.product{background:#fff;border-radius:16px;padding:15px;box-shadow:0 5px 15px rgba(0,0,0,.08);transition:.3s;position:relative;text-align:center}
+.product img{width:100%;border-radius:12px;margin-bottom:10px}
+.badge{position:absolute;top:12px;right:12px;background:#ff9800;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px}
+.price{font-weight:600;margin:8px 0}
+button{background:#25d366;border:none;color:#fff;padding:11px;border-radius:10px;cursor:pointer;width:100%;font-size:15px}
+.admin{background:#fff;border-radius:16px;padding:20px;box-shadow:0 5px 15px rgba(0,0,0,.08);max-width:700px;margin:40px auto}
+footer{background:#2c003e;color:#fff;text-align:center;padding:25px;margin-top:40px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Parfums, Huiles & Déodorants</h1>
+<p>💎 Qualité premium • 💰 Prix accessibles • 🇨🇲 Cameroun & 🇩🇪 Allemagne</p>
+<div style="margin-top:15px;background:#ff9800;padding:10px;border-radius:12px;font-weight:600">🔥 Promo du mois : -10 % sur les parfums populaires</div>
+</header>
+
+<nav>
+<a href="#parfums">Parfums</a>
+<a href="#huiles">Huiles parfumées</a>
+<a href="#deos">Déodorants</a>
+<a href="#avis">Avis clients</a>
+<a href="#admin">Admin</a>
+</nav>
+
+<section id="parfums">
+<h2 class="section-title">Parfums – Meilleures ventes</h2>
+<input type="text" id="searchParfum" placeholder="Rechercher un parfum..." onkeyup="filterProducts('parfum')" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin-bottom:20px">
+<div class="products" id="parfumList"></div>
+</section>
+
+<section id="huiles">
+<h2 class="section-title">Huiles parfumées</h2>
+<input type="text" id="searchHuile" placeholder="Rechercher une huile..." onkeyup="filterProducts('huile')" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin-bottom:20px">
+<div class="products" id="huileList"></div>
+</section>
+
+<section id="deos">
+<h2 class="section-title">Déodorants</h2>
+<input type="text" id="searchDeo" placeholder="Rechercher un déodorant..." onkeyup="filterProducts('deo')" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin-bottom:20px">
+<div class="products" id="deoList"></div>
+</section>
+
+<section id="avis">
+<h2 class="section-title">Avis de nos clients</h2>
+<div class="products">
+<div class="product"><p>⭐️⭐️⭐️⭐️⭐️</p><p>Très bon parfum, tient longtemps !</p><strong>- Client Cameroun</strong></div>
+<div class="product"><p>⭐️⭐️⭐️⭐️⭐️</p><p>Livraison rapide et prix corrects.</p><strong>- Client Allemagne</strong></div>
+</div>
+</section>
+
+<section id="admin">
+<h2 class="section-title">Espace Admin – Ajouter un produit</h2>
+<div class="admin">
+<input id="name" placeholder="Nom du produit">
+<input id="desc" placeholder="Description">
+<input id="priceEur" placeholder="Prix en €">
+<input id="priceCfa" placeholder="Prix en FCFA">
+<select id="cat">
+<option value="parfum">Parfum</option>
+<option value="huile">Huile parfumée</option>
+<option value="deo">Déodorant</option>
+</select>
+<select id="badge">
+<option value="">Aucun badge</option>
+<option value="Populaire">Populaire</option>
+<option value="Nouveau">Nouveau</option>
+<option value="Best">Best</option>
+</select>
+<button onclick="addProduct()">Ajouter le produit</button>
+<p style="font-size:13px;color:#555">📸 Images ajoutables directement sans modifier la structure.</p>
+</div>
+</section>
+
+<div style="position:fixed;bottom:20px;right:20px;z-index:20">
+<button onclick="sendCart()" style="padding:15px 20px;border-radius:50px;font-size:16px;background:#25d366;color:#fff;border:none;box-shadow:0 5px 15px rgba(0,0,0,.3)">🛒 Commander le panier</button>
+</div>
+
+<footer>
+<p>📲 Commandes WhatsApp</p>
+<p>🇩🇪 +49 176 82360326 | 🇨🇲 +237 656 221 050</p>
+<p>© 2026 Boutique Premium</p>
+</footer>
+
+<script>
+const whatsappDE = '+4917682360326';
+const whatsappCM = '+237656221050';
+
+function productHTML(p){
+ const promoPrice = p.promo?`<p class='price'><s>${p.eur} €</s> <strong>${(p.eur*(1-p.promo/100)).toFixed(2)} €</strong> / ${(p.cfa*(1-p.promo/100)).toFixed(0)} FCFA</p>`:`<p class='price'>${p.eur} € / ${p.cfa} FCFA</p>`;
+ const stockTxt = p.stock>0?`<small>🟢 En stock (${p.stock})</small>`:`<small style='color:red'>🔴 Rupture de stock</small>`;
+ return `<div class="product">${p.badge?`<span class="badge">${p.badge}</span>`:''}
+ <img src="${p.img}" alt="${p.name}">
+ <h3>${p.name}</h3>
+ <p>${p.desc}</p>
+ ${promoPrice}
+ ${stockTxt}
+ <button ${p.stock===0?'disabled':''} onclick="order('${p.name}')">Commander via WhatsApp</button>
+ </div>`;
+}
+
+let cart=[];
+function order(name){ cart.push(name); alert(name+' ajouté au panier WhatsApp'); }
+function sendCart(){ if(cart.length===0){alert('Panier vide');return;} const msg = encodeURIComponent('Bonjour, je souhaite commander :\n- '+cart.join('\n- ')); window.open(`https://wa.me/${whatsappCM}?text=${msg}`,'_blank'); cart=[]; }
+function filterProducts(type){ let input = document.getElementById('search'+type.charAt(0).toUpperCase()+type.slice(1)); let filter = input.value.toLowerCase(); let list = document.getElementById(type+'List').children; for(let i=0;i<list.length;i++){ let txt = list[i].innerText.toLowerCase(); list[i].style.display = txt.includes(filter)?'block':'none'; } }
+
+const parfums=[
+{name:'Fresh Man',desc:'Frais et quotidien',eur:6,cfa:3900,badge:'Populaire',stock:12,promo:10,img:'images/fresh_man.png'},
+{name:'Sweet Lady',desc:'Doux et féminin',eur:6,cfa:3900,badge:'Best',stock:5,promo:0,img:'images/sweet_lady.png'},
+{name:'Night Boss',desc:'Soirée élégante',eur:7,cfa:4600,badge:'Populaire',stock:8,promo:10,img:'images/night_boss.png'},
+{name:'Soft Vanilla',desc:'Doux et sucré',eur:6,cfa:3900,badge:'',stock:6,promo:0,img:'images/soft_vanilla.png'}
+];
+
+const huiles=[
+{name:'Rafe Musc Blanc',desc:'Propre et doux',eur:3,cfa:2000,badge:'Populaire',stock:12,promo:0,img:'images/rafe_musc_blanc.png'},
+{name:'Alloy Oud Royal',desc:'Oriental intense',eur:4,cfa:2600,badge:'Best',stock:5,promo:10,img:'images/alloy_oud_royal.png'},
+{name:'Daisy Vanille Sucrée',desc:'Vanille délicate',eur:3,cfa:2000,badge:'',stock:6,promo:0,img:'images/daisy_vanille.png'},
+{name:'Somnus',desc:'Fraise légère',eur:2.5,cfa:1600,badge:'',stock:10,promo:0,img:'images/somnus.png'}
+];
+
+const deos=[
+{name:'Adidas',desc:'Parfum intense',eur:2.48,cfa:1600,badge:'',stock:8,promo:10,img:'images/adidas.png'},
+{name:'ISANA',desc:'Fraîcheur totale',eur:0.6,cfa:400,badge:'Top',stock:12,promo:0,img:'images/isana.png'},
+{name:'Black Energy',desc:'Énergie masculine',eur:3.5,cfa:2300,badge:'',stock:5,promo:0,img:'images/black_energy.png'},
+{name:'Soft Touch',desc:'Doux femme',eur:2.5,cfa:1600,badge:'',stock:6,promo:0,img:'images/soft_touch.png'}
+];
+
+function render(){
+ parfumList.innerHTML = parfums.map(productHTML).join('');
+ huileList.innerHTML = huiles.map(productHTML).join('');
+ deoList.innerHTML = deos.map(productHTML).join('');
+}
+render();
+
+function addProduct(){
+ const p={ name:name.value,desc:desc.value,eur:priceEur.value,cfa:priceCfa.value,badge:badge.value,stock:10,promo:0,img:'images/fresh_man.png'};
+ if(cat.value==='parfum')parfums.push(p);
+ if(cat.value==='huile')huiles.push(p);
+ if(cat.value==='deo')deos.push(p);
+ render();
+ alert('Produit ajouté avec succès');
+}
+</script>
+
+</body>
+</html>
